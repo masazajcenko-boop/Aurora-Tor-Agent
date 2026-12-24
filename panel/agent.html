@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Aurora Agent</title>
+  <link rel="stylesheet" href="agent.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true">A</div>
+      <div class="brand-copy">
+        <strong>Aurora Agent</strong>
+        <span>Firefox experimental build · 0.1.0</span>
+      </div>
+      <span id="runtime-state" class="state">Ожидание</span>
+    </header>
+    <section class="context card">
+      <div class="section-title">Текущая вкладка</div>
+      <div id="tab-title" class="tab-title">Вкладка не выбрана</div>
+      <div id="tab-url" class="tab-url">Открой сайт и нажми кнопку расширения.</div>
+      <button id="observe-button" class="button primary" type="button">Изучить открытую страницу</button>
+      <p class="privacy-note">Страница читается только после нажатия. Поля ввода, пароли и значения форм не собираются.</p>
+    </section>
+    <section class="workspace card">
+      <div class="section-title">Наблюдение</div>
+      <pre id="page-output" class="page-output">Здесь появится краткая структура выбранной страницы.</pre>
+    </section>
+    <section class="chat card">
+      <div class="section-title">Диалог с агентом</div>
+      <div id="messages" class="messages" aria-live="polite">
+        <div class="message assistant">Я запущена. Пока это базовая сборка: сначала проверим окно, выбор вкладки и безопасное чтение страницы. Подключение моделей и инструменты добавим следующим этапом.</div>
+      </div>
+      <form id="chat-form" class="chat-form">
+        <textarea id="user-input" rows="2" placeholder="Напиши задачу агенту…" aria-label="Сообщение"></textarea>
+        <button class="button send" type="submit">Отправить</button>
+      </form>
+      <div class="footer-note">Локальный интерфейс. Сообщения пока не отправляются внешним сервисам.</div>
+    </section>
+  </main>
+  <script src="agent.js"></script>
+</body>
+</html>
