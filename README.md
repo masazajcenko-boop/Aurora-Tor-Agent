@@ -7,7 +7,11 @@ Aurora Tor Agent is a standalone project. It is not a Chrome Agent port, fork, o
 ## Project status
 
 **Stage:** Initial project scaffold  
-**Current focus:** Define the extension architecture and build a minimal, safe Firefox-compatible WebExtension for Tor Browser.
+**Current focus:** Verify Tor Browser compatibility and define a minimal, safe Firefox-compatible WebExtension.
+
+## Important Tor Browser warning
+
+The Tor Project strongly discourages installing additional browser extensions because they can increase fingerprinting, weaken security, or affect privacy. This project is experimental and is not endorsed or supported by the Tor Project. Do not use it for activities where anonymity or personal safety depends on an unchanged Tor Browser configuration. See the [Tor Project guidance on add-ons](https://support.torproject.org/tor-browser/features/plugins/) and [safe Tor Browser use](https://support.torproject.org/tor-browser/security/using-tb-safely/).
 
 ## Design goals
 
@@ -30,12 +34,13 @@ The extension must be tested against the actual Tor Browser version and its supp
 ## Initial milestones
 
 1. Repository and security baseline.
-2. Minimal WebExtension manifest and browser action.
-3. Independent agent UI and message bridge.
-4. Explicit, user-approved page-context capture.
-5. Provider adapter interface.
-6. Optional local Aurora memory bridge with authentication.
-7. Permission, privacy, and compatibility testing.
+2. Verify target Tor Browser version and extension API compatibility.
+3. Minimal WebExtension manifest and browser action.
+4. Independent agent UI and message bridge.
+5. Explicit, user-approved page-context capture.
+6. Provider adapter interface.
+7. Optional local Aurora memory bridge with authentication.
+8. Permission, privacy, and compatibility testing.
 
 ## Repository structure
 
