@@ -1,80 +1,40 @@
 # Aurora Tor Agent
 
-An independent browser agent designed specifically for Tor Browser.
+Экспериментальное расширение Aurora для Firefox. Кодовая база самостоятельная и не изменяет Chrome Agent.
 
-Aurora Tor Agent is a standalone project. It is not a Chrome Agent port, fork, or shared-code extension. It may pursue feature parity with the separate Aurora Chrome Agent while keeping its own architecture, lifecycle, permissions, releases, and security decisions.
+## Текущий статус: 0.1.0
 
-## Project status
+Реализовано:
+- Manifest V3 для Firefox с background scripts.
+- Отдельное плавающее окно агента.
+- Открытие окна кнопкой расширения и сочетанием Ctrl+Shift+Y.
+- Привязка окна к активной HTTP/HTTPS-вкладке.
+- Явный снимок страницы только после нажатия пользователем.
+- Сбор видимого текста и подписей интерактивных элементов.
+- Значения полей ввода, пароли и содержимое форм не читаются.
+- Нет внешних сетевых запросов, аналитики, трекеров и автообновления.
 
-**Stage:** Initial project scaffold  
-**Current focus:** Verify Tor Browser compatibility and define a minimal, safe Firefox-compatible WebExtension.
+Пока не реализовано:
+- LLM-провайдеры и переключение моделей.
+- Цикл агента и инструменты управления страницей.
+- История диалогов, вложения и буфер обмена.
+- SKRIPT/Core Skills.
+- A-RAG и синхронизация памяти.
+- Интеграция с настольным агентом.
 
-## Important Tor Browser warning
+## Установка для разработки
 
-The Tor Project strongly discourages installing additional browser extensions because they can increase fingerprinting, weaken security, or affect privacy. This project is experimental and is not endorsed or supported by the Tor Project. Do not use it for activities where anonymity or personal safety depends on an unchanged Tor Browser configuration. See the [Tor Project guidance on add-ons](https://support.torproject.org/tor-browser/features/plugins/) and [safe Tor Browser use](https://support.torproject.org/tor-browser/security/using-tb-safely/).
+1. Открой Firefox.
+2. Перейди на about:debugging#/runtime/this-firefox.
+3. Нажми Load Temporary Add-on…
+4. Выбери manifest.json из этой папки.
+5. Открой обычную HTTP/HTTPS-страницу.
+6. Нажми иконку Aurora Agent на панели расширений.
 
-## Design goals
+Для Tor Browser это только экспериментальная совместимость. Установка сторонних расширений официально не рекомендуется проектом Tor: они могут изменить отпечаток браузера и увеличить поверхность атаки. Не используй эту сборку для чувствительных сессий и не считай её гарантирующей анонимность.
 
-- A dedicated agent interface, with a separate floating-window workflow where supported by the browser.
-- A modular agent runtime and tool system.
-- Explicit model/provider configuration.
-- Optional integration with Aurora memory services, disabled until configured.
-- User-controlled page context sharing. Never silently transmit page contents, screenshots, cookies, credentials, or browsing history.
-- Narrow permissions and transparent capability indicators.
-- No hidden telemetry, background surveillance, traffic interception, or attempts to weaken Tor Browser protections.
-- No arbitrary remote shell or unattended execution of risky actions.
-- Reproducible builds and user-controlled updates.
+## Архитектурный принцип
 
-## Privacy and Tor compatibility
+Разрешения минимальны: activeTab, scripting, storage. Нет all_urls, доступа к cookies, webRequest, debugger, proxy, истории или произвольной файловой системе.
 
-Browser extensions can affect privacy and fingerprinting. This project will minimize permissions and avoid unnecessary APIs. It will not attempt to alter Tor routing, disable security features, bypass browser isolation, or identify users. Any external model request must be clearly disclosed and initiated or approved by the user.
-
-The extension must be tested against the actual Tor Browser version and its supported WebExtension APIs. Compatibility must not be assumed from Firefox alone.
-
-## Initial milestones
-
-1. Repository and security baseline.
-2. Verify target Tor Browser version and extension API compatibility.
-3. Minimal WebExtension manifest and browser action.
-4. Independent agent UI and message bridge.
-5. Explicit, user-approved page-context capture.
-6. Provider adapter interface.
-7. Optional local Aurora memory bridge with authentication.
-8. Permission, privacy, and compatibility testing.
-
-## Repository structure
-
-```
-manifest.json
-background/
-  service-worker.js
-content/
-  content-script.js
-ui/
-  popup/
-  floating/
-core/
-  agent/
-  providers/
-  permissions/
-docs/
-  ARCHITECTURE.md
-  SECURITY.md
-  DEVELOPMENT.md
-tests/
-```
-
-This structure is a target layout, not a claim that all components are implemented.
-
-## Development principles
-
-- Keep this repository independent from the Chrome Agent repository.
-- Do not copy Chrome-specific APIs or assume Manifest V3 behavior without checking Tor Browser compatibility.
-- Keep secrets out of source control.
-- Make permissions and data flows understandable to the user.
-- Prefer local processing; make cloud processing opt-in and visible.
-- Document implemented behavior separately from planned behavior.
-
-## License
-
-License decision pending.
+Расширение не меняет настройки Tor, цепочки, прокси или уровень безопасности. Любое дальнейшее расширение доступа должно иметь отдельное обоснование и понятное пользователю подтверждение.
