@@ -1371,7 +1371,7 @@ async function learnSite() {
   try {
     if (siteUrl(await tabUrl(tab.id))?.href !== u.href) throw new Error('Страница сменилась. Запустите изучение заново.');
     // Обновляем content script на уже открытой странице после обновления расширения.
-    await browser.scripting.executeScript({ target: { tabId: tab.id }, files: ['page/content.js'] });
+    await browser.scripting.executeScript({ target: { tabId: tab.id }, files: ['/page/content.js', '/page/bridge.js'] });
     const snap = await page(tab.id, 'learnSnapshot');
     if (!snap || typeof snap !== 'string') throw new Error('Страница недоступна для чтения.');
     // Программные каналы: редакторы кода, глобалы приложения, меню Script/Import, документация.
@@ -1534,7 +1534,7 @@ async function page(tabId, method, args = []) {
   };
   let res = await call();
   if (res && res.__missing) {
-    await browser.scripting.executeScript({ target: { tabId }, files: ['page/extract-items.js', 'page/content.js'] });
+    await browser.scripting.executeScript({ target: { tabId }, files: ['/page/extract-items.js', '/page/content.js', '/page/bridge.js'] });
     res = await call();
   }
   return res;
@@ -1683,7 +1683,7 @@ function suckPage(tabId) {
   // высота мозга от низа панели: на странице щупальца выходят из той же точки (низ панели и вкладки общий)
   const art = $('art').getBoundingClientRect();
   const fromBottom = innerHeight - (art.top + art.height * 0.46);
-  browser.scripting.executeScript({ target: { tabId }, files: ['page/tentacles.js'] })
+  browser.scripting.executeScript({ target: { tabId }, files: ['/page/tentacles.js'] })
     .then(() => browser.scripting.executeScript({ target: { tabId }, func: (c, fb, s) => window.__crawlerSuck?.start(c, fb, s), args: [acc, fromBottom, style] }))
     .then(([r] = []) => { if (suckLoop && r && r.result > 0) window.CrawlerArt?.suck(r.result, true); })   // мозг держит пучок к краю
     .catch(() => {});
