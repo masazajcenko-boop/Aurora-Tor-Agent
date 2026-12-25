@@ -43,7 +43,6 @@ function pageSnapshot() {
       const isField=/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName);
       const label=clean(e.getAttribute("aria-label")||e.labels?.[0]?.innerText||e.getAttribute("placeholder")||e.getAttribute("title")||(!isField?e.innerText:"")||e.getAttribute("name")||"без подписи");
       found.push({id:found.length+1,tag:e.tagName.toLowerCase(),type:e.type||"",label,href:e.tagName==="A"?e.href:"",disabled:!!e.disabled});
-      if(e.shadowRoot) roots.push(e.shadowRoot);
       if(found.length>=100) break;
     }
   }
@@ -53,7 +52,7 @@ function pageSnapshot() {
 }
 function clickElement(id) {
   const n=Number(id), selector="a[href],button,input,textarea,select,[role=button],[role=link],[role=checkbox],[role=tab],[role=menuitem],[tabindex]:not([tabindex='-1'])";
-  const els=[...document.querySelectorAll(selector)].filter(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>1&&r.height>1&&s.display!=="none"&&s.visibility!=="hidden"&&e.type!=="hidden";});
+  const els=[...document.querySelectorAll(selector)].filter(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>1&&r.height>1&&s.display!=="none"&&s.visibility!=="hidden"&&Number(s.opacity)!==0&&r.bottom>0&&r.top<innerHeight&&e.type!=="hidden";});
   const e=els[n-1]; if(!e) return {ok:false,error:"Элемент устарел. Сначала обнови наблюдение."};
   if(e.matches("input,textarea,select")||e.isContentEditable) return {ok:false,error:"Это поле ввода. Используй отдельное действие заполнения."};
   if(e.matches("button,input[type=submit],input[type=image]") || e.closest("form")) return {ok:false,confirmRequired:true,error:"Кнопка может отправить форму. Для безопасности автоматический клик заблокирован."};
@@ -62,7 +61,7 @@ function clickElement(id) {
 }
 function fillField(id,value) {
   const n=Number(id), selector="a[href],button,input,textarea,select,[role=button],[role=link],[role=checkbox],[role=tab],[role=menuitem],[tabindex]:not([tabindex='-1'])";
-  const els=[...document.querySelectorAll(selector)].filter(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>1&&r.height>1&&s.display!=="none"&&s.visibility!=="hidden"&&e.type!=="hidden";});
+  const els=[...document.querySelectorAll(selector)].filter(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>1&&r.height>1&&s.display!=="none"&&s.visibility!=="hidden"&&Number(s.opacity)!==0&&r.bottom>0&&r.top<innerHeight&&e.type!=="hidden";});
   const e=els[n-1]; if(!e||!e.matches("input:not([type=password]):not([type=hidden]),textarea")) return {ok:false,error:"Нужное обычное текстовое поле не найдено."};
   if(e.type==="file"||e.type==="email"||e.type==="tel"||e.type==="number") return {ok:false,error:"Автозаполнение этого типа поля отключено."};
   const setter=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e),"value")?.set;
