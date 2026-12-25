@@ -1,39 +1,31 @@
 # Aurora Tor Agent
 
-Самостоятельная Firefox-кодовая база для переноса функций Chrome Crawler. Tor Browser — экспериментальная цель совместимости, не основной поддерживаемый браузер.
+Firefox/Tor Browser port of the user's Chrome Crawler Agent Edition source.
 
-## Версия 0.2.0
+## Source parity
 
-Реализовано:
-- Отдельное плавающее окно, привязанное к активной HTTP/HTTPS-вкладке.
-- Явное наблюдение страницы по кнопке: заголовок, URL, видимый текст и интерактивные элементы с номерами.
-- Чтение не собирает значения полей, пароли или содержимое форм.
-- Ручные команды: `клик N`, `введи N: текст`, `прокрути вниз`, `прокрути вверх`.
-- Ввод ограничен обычными текстовыми полями; перед ним запрашивается подтверждение.
-- Клики по кнопкам и элементам форм блокируются, чтобы не отправить форму случайно.
-- Нет внешних сетевых запросов, аналитики, трекеров, автообновления или удалённого исполнения кода.
+The codebase is copied from `masazajcenko-boop/Agent`, branch `feature/chrome-crawler-floating-window`, including its full panel UI, page DOM tools, item extraction, SKRIPT modules, art/animation, attachments, model selection, retry logic, A-RAG bridge, and documentation.
 
-Пока не перенесено из Chrome Crawler:
-- LLM-провайдеры, переключение моделей и автономный цикл агента.
-- Полный реестр DOM-инструментов, надёжная работа с shadow DOM/iframe и извлечение товаров.
-- Вложения, история задач, Core Skills/SKRIPT.
-- A-RAG и интеграция с настольным агентом.
-- Автоматические тесты совместимости с Tor Browser.
+This is a source port, **not yet a verified feature-equivalent release**. Firefox does not implement Chrome's `debugger` API, so CDP-based trusted mouse/keyboard input and the SKRIPT Runtime binding runner need a Firefox-specific implementation. Chrome's `sidePanel` and `declarativeNetRequest` are also not used. The Tor Browser compatibility and all features must be tested separately.
 
-## Установка для разработки
+## Install for testing
 
-1. Распакуй архив ветки.
-2. В Tor Browser открой `about:debugging#/runtime/this-firefox`.
-3. Нажми **Load Temporary Add-on…**.
-4. Выбери `manifest.json`.
-5. Открой обычную HTTP/HTTPS-страницу и нажми значок Aurora.
+1. Download and extract the branch ZIP.
+2. In Tor Browser open `about:debugging#/runtime/this-firefox`.
+3. Choose **This Firefox** → **Load Temporary Add-on…**.
+4. Select this folder's `manifest.json`.
+5. Open a normal HTTP/HTTPS page and click the Aurora toolbar icon.
 
-Временное дополнение нужно загружать заново после перезапуска браузера.
+Temporary add-ons must be loaded again after restarting the browser.
 
-## Безопасность и Tor
+## Compatibility notes
 
-Tor Project не рекомендует сторонние расширения: они могут изменить отпечаток браузера и увеличить поверхность атаки. Не используй расширение для чувствительных сессий и не считай его гарантирующим анонимность. Расширение не меняет прокси, цепочки, настройки безопасности или NoScript.
+- Manifest V3 uses Firefox's `background.scripts` event-page implementation.
+- Browser APIs use Firefox's Promise-based `browser.*` namespace.
+- No Chrome debugger permission or API is requested.
+- No automatic updater is enabled in this port.
+- Page content is untrusted input. Model actions must keep the source agent's confirmations and policy checks.
 
-Разрешения ограничены `activeTab`, `tabs`, `scripting`, `storage`. Не запрашиваются cookies, история, webRequest, debugger, proxy или доступ ко всем сайтам.
+## Tor privacy warning
 
-Страница и её содержимое считаются недоверенными данными. Никакие действия с отправкой форм или покупкой не выполняются автоматически.
+Tor Project discourages third-party extensions because they can change the browser fingerprint and increase attack surface. This build does not promise anonymity. Do not use it for sensitive Tor sessions. It does not change Tor proxy, circuits, security level, or NoScript settings.
