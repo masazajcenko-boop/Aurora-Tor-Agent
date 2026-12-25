@@ -191,9 +191,9 @@ const agentTabId = Number(agentWindowParams.get("targetTabId"));
 async function getAgentTab() {
   if (hasPinnedTarget) {
     if (!Number.isInteger(agentTabId) || agentTabId <= 0) return null;
-    return await chrome.tabs.get(agentTabId).catch(() => null);
+    return await browser.tabs.get(agentTabId).catch(() => null);
   }
-  const [tab] = await chrome.tabs.query({
+  const [tab] = await browser.tabs.query({
     active: true,
     currentWindow: true
   });
@@ -235,7 +235,7 @@ function addChat(role, text, kind, extra) {
   chatTurns = chatTurns.slice(-CHAT_LIMIT);
   renderChat();
   const snapshot = { chatTurns: [...chatTurns], chatHost };
-  chatSave = chatSave.catch(() => {}).then(() => chrome.storage.local.set(snapshot));
+  chatSave = chatSave.catch(() => {}).then(() => browser.storage.local.set(snapshot));
 }
 
 const STATE_COLORS = { idle: 'var(--muted)', run: 'var(--accent)', done: 'var(--ok)', err: 'var(--critical)', wait: 'var(--warn)' };
@@ -325,7 +325,7 @@ function readSettings() {
     tentacleStyle
   };
 }
-const saveSettings = () => chrome.storage.local.set(readSettings());
+const saveSettings = () => browser.storage.local.set(readSettings());
 
 function runtimeConfig(s) {
   const p = PROVIDERS[s.provider];
@@ -477,7 +477,7 @@ function pagePaletteProbe() {
 async function grabPixels(windowId) {
   try {
     await hideSuck();
-    const url = await chrome.tabs.captureVisibleTab(windowId, { format: 'jpeg', quality: 70 });
+    const url = await browser.tabs.captureVisibleTab(windowId, { format: 'jpeg', quality: 70 });
     return await new Promise((resolve) => {
       const img = new Image();
       img.onerror = () => resolve(null);
@@ -562,7 +562,7 @@ async function sampleScreenColor(domOnly = false) {
   if (!tab?.id || !/^https?:/i.test(tab.url || '')) return null;      // служебная страница — остаётся прошлая палитра
   let d = null, px = null;
   try {
-    const [{ result } = {}] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: pagePaletteProbe });
+    const [{ result } = {}] = await browser.scripting.executeScript({ target: { tabId: tab.id }, func: pagePaletteProbe });
     d = result;
   } catch (e) { console.debug('[autoPalette] DOM probe failed', e); }
   const nullShare = d ? d.bg.filter((c) => !c).length / d.bg.length : 1;
@@ -612,7 +612,7 @@ async function refreshAutoAccent() {
     if (pal && JSON.stringify(pal) !== JSON.stringify(autoPal)) {
       autoPal = pal;
       paintAutoAccent();
-      chrome.storage.local.set({ autoPal });
+      browser.storage.local.set({ autoPal });
     }
   } finally { autoBusy = false; }
 }
@@ -847,8 +847,8 @@ function ratingReport(r) {
 const storeQueues = {};
 function updateStored(key, def, change) {
   const job = (storeQueues[key] || Promise.resolve()).then(async () => {
-    const next = await change((await chrome.storage.local.get({ [key]: def }))[key]);
-    if (next !== undefined) await chrome.storage.local.set({ [key]: next });
+    const next = await change((await browser.storage.local.get({ [key]: def }))[key]);
+    if (next !== undefined) await browser.storage.local.set({ [key]: next });
     return next;
   });
   storeQueues[key] = job.catch(() => {});
@@ -906,7 +906,7 @@ function addRating(card, answer) {
 }
 // Настройки → «Скопировать отзывы «плохо»»: все сохранённые отчёты одним текстом.
 async function updateRatingsButton() {
-  const { ratings = [] } = await chrome.storage.local.get({ ratings: [] });
+  const { ratings = [] } = await browser.storage.local.get({ ratings: [] });
   const n = ratings.filter((x) => x.verdict === 'bad').length;
   $('btnRatings').textContent = `Скопировать отзывы «плохо» (${n})`;
   $('btnRatings').disabled = !n;
@@ -1066,7 +1066,7 @@ function skriptReview(st, name, args, info) {
 
 // ---------- Заметки (просмотр) ----------
 async function renderNotes() {
-  const { notes = {} } = await chrome.storage.local.get({ notes: {} });
+  const { notes = {} } = await browser.storage.local.get({ notes: {} });
   const root = $('notesList');
   root.textContent = '';
   const hosts = Object.keys(notes).filter((h) => notes[h].length);
@@ -1268,8 +1268,8 @@ async function testConnection() {
 }
 
 async function loadSettings() {
-  const raw = await chrome.storage.local.get({ ...DEFAULTS, baseUrl: '', apiKey: '', model: '', accentMigrated: false, autoPal: null, autoPalette: null });
-  if (!raw.accentMigrated) { raw.accent = 'auto'; chrome.storage.local.set({ accent: 'auto', accentMigrated: true }); }
+  const raw = await browser.storage.local.get({ ...DEFAULTS, baseUrl: '', apiKey: '', model: '', accentMigrated: false, autoPal: null, autoPalette: null });
+  if (!raw.accentMigrated) { raw.accent = 'auto'; browser.storage.local.set({ accent: 'auto', accentMigrated: true }); }
   autoPal = raw.autoPal;
   profiles = raw.profiles || {};
   if (!Object.keys(profiles).length && (raw.baseUrl || raw.apiKey || raw.model)) {
@@ -1307,7 +1307,7 @@ async function loadSettings() {
 
 // ---------- Заметки о сайтах ----------
 async function getNotes(host) {
-  const { notes } = await chrome.storage.local.get({ notes: {} });
+  const { notes } = await browser.storage.local.get({ notes: {} });
   return notes[host] || [];
 }
 async function addNote(host, text) {
@@ -1328,7 +1328,7 @@ const skillPathMatches = (path, urlPath) => !path || urlPath === path || urlPath
 async function matchingSkills(url) {
   const u = siteUrl(url);
   if (!u) return [];
-  const { skills = {} } = await chrome.storage.local.get({ skills: {} });
+  const { skills = {} } = await browser.storage.local.get({ skills: {} });
   return (Array.isArray(skills[u.hostname]) ? skills[u.hostname] : [])
     .filter((skill) => skill && skill.enabled !== false && typeof skill.text === 'string' && skillPathMatches(skill.path || '', u.pathname))
     .sort((a, b) => (b.path || '').length - (a.path || '').length).slice(0, 6);
@@ -1371,13 +1371,13 @@ async function learnSite() {
   try {
     if (siteUrl(await tabUrl(tab.id))?.href !== u.href) throw new Error('Страница сменилась. Запустите изучение заново.');
     // Обновляем content script на уже открытой странице после обновления расширения.
-    await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['page/content.js'] });
+    await browser.scripting.executeScript({ target: { tabId: tab.id }, files: ['page/content.js'] });
     const snap = await page(tab.id, 'learnSnapshot');
     if (!snap || typeof snap !== 'string') throw new Error('Страница недоступна для чтения.');
     // Программные каналы: редакторы кода, глобалы приложения, меню Script/Import, документация.
     // world MAIN — иначе глобалы приложения не видны; функция только читает.
     let probe = {};
-    try { [{ result: probe = {} } = {}] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, world: 'MAIN', func: SkriptPath.probe }); }
+    try { [{ result: probe = {} } = {}] = await browser.scripting.executeScript({ target: { tabId: tab.id }, world: 'MAIN', func: SkriptPath.probe }); }
     catch (e) { log('info', `Проба каналов не удалась (${clip(e.message, 120)}): стратегия по подписям и знаниям модели.`); }
     log('info', clip(`Найдено: редакторы кода — ${probe.editors?.join(', ') || 'нет'}; меню — ${probe.menus?.slice(0, 8).join(', ') || 'нет'}; документация — ${probe.docs?.length || 0} ссылок; глобалы — ${probe.globals?.length || 0}.`, 600));
     if (siteUrl(await tabUrl(tab.id))?.href !== u.href) throw new Error('Страница сменилась. Запустите изучение заново.');
@@ -1401,7 +1401,7 @@ async function learnSite() {
   }
 }
 async function renderSkills() {
-  const { skills = {} } = await chrome.storage.local.get({ skills: {} });
+  const { skills = {} } = await browser.storage.local.get({ skills: {} });
   const root = $('skillsList');
   root.textContent = '';
   await SkriptLibrary.renderSection(root);
@@ -1511,20 +1511,20 @@ function waitLoaded(tabId, timeout = 15000) {
     const finish = () => {
       if (finished) return;
       finished = true;
-      chrome.tabs.onUpdated.removeListener(listener);
+      browser.tabs.onUpdated.removeListener(listener);
       clearTimeout(timer);
       resolve();
     };
     const listener = (id, info) => { if (id === tabId && info.status === 'complete') finish(); };
-    chrome.tabs.onUpdated.addListener(listener);
+    browser.tabs.onUpdated.addListener(listener);
     const timer = setTimeout(finish, timeout);
-    chrome.tabs.get(tabId).then((t) => { if (t.status === 'complete') finish(); }).catch(finish);
+    browser.tabs.get(tabId).then((t) => { if (t.status === 'complete') finish(); }).catch(finish);
   });
 }
 
 async function page(tabId, method, args = []) {
   const call = async () => {
-    const [r] = await chrome.scripting.executeScript({
+    const [r] = await browser.scripting.executeScript({
       target: { tabId },
       // Нет blockerAt — во вкладке осталась старая версия content.js (до обновления расширения): подгружаем новую.
       func: (m, a) => (window.__agent && window.__agent.blockerAt && typeof window.__agent[m] === 'function' ? window.__agent[m](...a) : { __missing: true }),
@@ -1534,7 +1534,7 @@ async function page(tabId, method, args = []) {
   };
   let res = await call();
   if (res && res.__missing) {
-    await chrome.scripting.executeScript({ target: { tabId }, files: ['page/extract-items.js', 'page/content.js'] });
+    await browser.scripting.executeScript({ target: { tabId }, files: ['page/extract-items.js', 'page/content.js'] });
     res = await call();
   }
   return res;
@@ -1547,7 +1547,7 @@ async function settle(tabId) {
   try { await page(tabId, 'waitIdle', [2500, 250]); } catch (e) { /* страница сменилась */ }
 }
 
-const tabUrl = async (tabId) => (await chrome.tabs.get(tabId).catch(() => null))?.url || '';
+const tabUrl = async (tabId) => (await browser.tabs.get(tabId).catch(() => null))?.url || '';
 
 // ---------- «Железный» ввод через Chrome DevTools Protocol ----------
 const cdpAttached = new Set();
@@ -1558,14 +1558,14 @@ const cdpAttaching = new Map();   // одно подключение на вкл
 // Тогда отключаем свою прежнюю сессию и подключаемся заново. Чужую (DevTools, другое расширение)
 // отключить нельзя — повторная попытка честно упадёт с той же ошибкой.
 async function cdpAttach(tabId) {
-  try { await chrome.debugger.attach({ tabId }, '1.3'); }
+  try { await AuroraDebugger.attach({ tabId }, '1.3'); }
   catch (e) {
     if (!/already attached/i.test(String(e && e.message))) throw e;
-    await chrome.debugger.detach({ tabId }).catch(() => {});
-    await chrome.debugger.attach({ tabId }, '1.3');
+    await AuroraDebugger.detach({ tabId }).catch(() => {});
+    await AuroraDebugger.attach({ tabId }, '1.3');
   }
   cdpAttached.add(tabId);
-  await chrome.debugger.sendCommand({ tabId }, 'Emulation.setFocusEmulationEnabled', { enabled: true }).catch(() => {});
+  await AuroraDebugger.sendCommand({ tabId }, 'Emulation.setFocusEmulationEnabled', { enabled: true }).catch(() => {});
 }
 
 async function cdp(tabId, method, params = {}) {
@@ -1573,7 +1573,7 @@ async function cdp(tabId, method, params = {}) {
     if (!cdpAttaching.has(tabId)) cdpAttaching.set(tabId, cdpAttach(tabId).finally(() => cdpAttaching.delete(tabId)));
     await cdpAttaching.get(tabId);
   }
-  return chrome.debugger.sendCommand({ tabId }, method, params);
+  return AuroraDebugger.sendCommand({ tabId }, method, params);
 }
 // Скрипт, отпущенный после «Работает», ещё играет на своей вкладке — там отладчик нужен ему (клавиши, мост):
 // не отключаем; отключит сам скрипт-раннер, когда доиграет.
@@ -1581,11 +1581,11 @@ async function cdpDetachAll() {
   const keep = SkriptRun.keepTab ? SkriptRun.keepTab() : null;
   for (const id of [...cdpAttached]) {
     if (id === keep) continue;
-    await chrome.debugger.detach({ tabId: id }).catch(() => {});
+    await AuroraDebugger.detach({ tabId: id }).catch(() => {});
     cdpAttached.delete(id);
   }
 }
-chrome.debugger.onDetach.addListener((src) => cdpAttached.delete(src.tabId));
+AuroraDebugger.onDetach.addListener((src) => cdpAttached.delete(src.tabId));
 
 const KEYS = {
   ArrowUp: [38, 'ArrowUp'], ArrowDown: [40, 'ArrowDown'], ArrowLeft: [37, 'ArrowLeft'], ArrowRight: [39, 'ArrowRight'],
@@ -1683,27 +1683,27 @@ function suckPage(tabId) {
   // высота мозга от низа панели: на странице щупальца выходят из той же точки (низ панели и вкладки общий)
   const art = $('art').getBoundingClientRect();
   const fromBottom = innerHeight - (art.top + art.height * 0.46);
-  chrome.scripting.executeScript({ target: { tabId }, files: ['page/tentacles.js'] })
-    .then(() => chrome.scripting.executeScript({ target: { tabId }, func: (c, fb, s) => window.__crawlerSuck?.start(c, fb, s), args: [acc, fromBottom, style] }))
+  browser.scripting.executeScript({ target: { tabId }, files: ['page/tentacles.js'] })
+    .then(() => browser.scripting.executeScript({ target: { tabId }, func: (c, fb, s) => window.__crawlerSuck?.start(c, fb, s), args: [acc, fromBottom, style] }))
     .then(([r] = []) => { if (suckLoop && r && r.result > 0) window.CrawlerArt?.suck(r.result, true); })   // мозг держит пучок к краю
     .catch(() => {});
 }
 // Щупальца держат порт к панели: панель закрылась — порт рвётся, и они втягиваются сами (page/tentacles.js).
 // Слушатель нужен, чтобы порт открылся: без него Chrome сразу его закрывает. Обрыв со стороны страницы (ушла в
 // кэш «назад/вперёд», закрыта) — обычное дело: читаем lastError, иначе Chrome пишет «Unchecked runtime.lastError».
-chrome.runtime.onConnect.addListener((p) => { if (p.name === 'crawler-suck') p.onDisconnect.addListener(() => void chrome.runtime.lastError); });
+browser.runtime.onConnect.addListener((p) => { if (p.name === 'crawler-suck') p.onDisconnect.addListener(() => {}); });
 // Панель закрывают: всё, что она запустила, останавливается — задача, щупальца, отладчик на вкладках
-// (скрипт /skript останавливает skript-run.js). Вызовы chrome.* уходят сразу, ответа не ждём.
+// (скрипт /skript останавливает skript-run.js). Вызовы browser.* уходят сразу, ответа не ждём.
 window.addEventListener('pagehide', () => {
   stopSuck();
   try { abortCtl?.abort(); } catch (e) { /* уже остановлено */ }
-  for (const id of cdpAttached) chrome.debugger.detach({ tabId: id }).catch(() => {});   // все разом: ждать некогда
+  for (const id of cdpAttached) AuroraDebugger.detach({ tabId: id }).catch(() => {});   // все разом: ждать некогда
 });
 function stopSuck() {
   if (!suckLoop) return;
   suckLoop = false;
   window.CrawlerArt?.unsuck?.();
-  if (suckTab != null) chrome.scripting.executeScript({ target: { tabId: suckTab }, func: () => window.__crawlerSuck?.stop() }).catch(() => {});
+  if (suckTab != null) browser.scripting.executeScript({ target: { tabId: suckTab }, func: () => window.__crawlerSuck?.stop() }).catch(() => {});
 }
 // Карточка скрипта ждёт «Запустить»: модель в это время не думает — в шапке ожидание человека, мозг «ждёт»,
 // щупальца уходят. Отклонил — модель продолжает, щупальца возвращаются; запустил — дальше их держит onScript.
@@ -1733,7 +1733,7 @@ function onScript(on) {
 async function hideSuck(tabId = suckTab) {
   if (tabId == null || !suckLoop || tabId !== suckTab) return;
   await Promise.race([
-    chrome.scripting.executeScript({ target: { tabId }, func: (ms) => window.__crawlerSuck?.hide(ms), args: [SUCK_HIDE_MS] }).catch(() => {}),
+    browser.scripting.executeScript({ target: { tabId }, func: (ms) => window.__crawlerSuck?.hide(ms), args: [SUCK_HIDE_MS] }).catch(() => {}),
     sleep(300)
   ]);
   await sleep(50);                                                   // кадр без слоя успевает попасть на экран
@@ -1747,9 +1747,9 @@ async function capture(st, snap) {
   try {
     await hideSuck(st.tabId);
     // окно — у текущей вкладки: новая вкладка (window.open) может открыться в другом окне
-    const shown = await chrome.tabs.update(st.tabId, { active: true });
+    const shown = await browser.tabs.update(st.tabId, { active: true });
     if (shown && shown.windowId != null) st.windowId = shown.windowId;
-    const dataUrl = await chrome.tabs.captureVisibleTab(st.windowId, { format: 'jpeg', quality: 70 });
+    const dataUrl = await browser.tabs.captureVisibleTab(st.windowId, { format: 'jpeg', quality: 70 });
     const bmp = await createImageBitmap(await (await fetch(dataUrl)).blob());
     // Приводим скриншот к размеру viewport в CSS px: координаты на картинке == координаты на странице
     const w = Math.min(snap.w, 1280);
@@ -1814,17 +1814,10 @@ async function observe(st, s, step) {
 // Убираем заголовок Origin у запросов расширения к хосту API
 // (иначе 403 «Cross-origin request is not allowed», в т.ч. у Ollama / LM Studio).
 async function ensureOriginRule(baseUrl) {
-  const host = new URL(baseUrl).hostname;
-  await chrome.declarativeNetRequest.updateDynamicRules({
-    removeRuleIds: [1],
-    addRules: [{
-      id: 1, priority: 1,
-      action: { type: 'modifyHeaders', requestHeaders: [{ header: 'origin', operation: 'remove' }] },
-      condition: { requestDomains: [host], initiatorDomains: [chrome.runtime.id], resourceTypes: ['xmlhttprequest'] }
-    }]
-  });
+  // Firefox extensions cannot use Chrome declarativeNetRequest to strip Origin.
+  // Host permissions authorize the request; local model servers may need CORS enabled.
+  try { new URL(baseUrl); return true; } catch (_) { throw new Error('Некорректный URL API.'); }
 }
-
 // Описание инструментов для моделей без function calling
 function toolDocs(tools) {
   return tools.map((t) => {
@@ -2137,13 +2130,13 @@ async function executeTool(name, args, st, s) {
       let url;
       try { url = new URL(args.url, await tabUrl(tab)); } catch (e) { return fail('Invalid URL.'); }
       if (!/^https?:$/.test(url.protocol)) return fail('Only http/https URLs are allowed.');
-      await chrome.tabs.update(tab, { url: url.href });
+      await browser.tabs.update(tab, { url: url.href });
       await settle(tab);
       return { text: `Navigated to ${url.href}` };
     }
 
     case 'go_back': {
-      await chrome.tabs.goBack(tab).catch(() => {});
+      await browser.scripting.executeScript({ target: { tabId: tab }, func: () => history.back() }).catch(() => {});
       await settle(tab);
       return { text: 'Went back.' };
     }
@@ -2308,7 +2301,7 @@ async function runTask() {
     `"- [title](link) — **price** · key detail". Already shown, do not repeat:\n${more.shown.join('\n')}` : task;
 
   const s = readSettings();
-  await chrome.storage.local.set(s);
+  await browser.storage.local.set(s);
   let cfg = runtimeConfig(s);
   answerModel = `${cfg.providerLabel || ''} ${cfg.model || ''}`.trim();
   ModelSwitch.remember(currentProvider, cfg.model);              // в «Недавние» быстрого выбора
@@ -2380,7 +2373,7 @@ async function runTask() {
   const probeStateSrc = async (tabId, url) => {
     stateUrl = url;
     try {
-      const [{ result } = {}] = await chrome.scripting.executeScript({ target: { tabId }, world: 'MAIN', func: SkriptPath.probeState });
+      const [{ result } = {}] = await browser.scripting.executeScript({ target: { tabId }, world: 'MAIN', func: SkriptPath.probeState });
       stateSrc = SkriptPath.stateVerdict(result);
       skriptSavedKeys = (result?.storage || []).map((x) => x.key);   // __crawler.saved читает только эти ключи
       log('info', `Источник состояния: ${stateSrc.ru}.`);
@@ -2389,7 +2382,7 @@ async function runTask() {
   if (skript) await probeStateSrc(tab.id, tab.url);
   if (study) {
     let probe = null;
-    try { [{ result: probe = null } = {}] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, world: 'MAIN', func: SkriptPath.probe }); }
+    try { [{ result: probe = null } = {}] = await browser.scripting.executeScript({ target: { tabId: tab.id }, world: 'MAIN', func: SkriptPath.probe }); }
     catch (e) { log('info', `Проба каналов не удалась (${clip(e.message, 120)}).`); }
     let budgets = {};
     try { budgets = (await SkriptAccess.load()).budgets; } catch (e) { /* значения по умолчанию */ }
@@ -2442,7 +2435,7 @@ async function runTask() {
   }
   if (compact) log('info', 'Компактный режим: короткий промпт и обрезка истории.');
   const onCreated = (t) => { if (t.openerTabId === st.tabId) st.pendingTab = t.id; };
-  chrome.tabs.onCreated.addListener(onCreated);
+  browser.tabs.onCreated.addListener(onCreated);
 
   const notesAll = [];
   const skillLines = [];
@@ -2750,7 +2743,7 @@ async function runTask() {
     addChat('assistant', e.name === 'AbortError' ? 'Остановлено.' : `Ошибка: ${e.message || String(e)}`);
   } finally {
     log('info', `Итого: ${Math.round((Date.now() - statStart) / 1000)}с, ${totalTokens} токенов`);
-    chrome.tabs.onCreated.removeListener(onCreated);
+    browser.tabs.onCreated.removeListener(onCreated);
     stopSuck();                                                       // щупальца отпускают страницу и втягиваются
     if (skript) await SkriptRun.end();
     await cdpDetachAll();
@@ -2790,10 +2783,10 @@ function logAsText() {
 // «×» — скрыть до следующей версии. Сама замена файлов — вручную (распакованное расширение не может обновить себя).
 async function checkUpdates(force = false) {
   const u = await Updates.check({
-    manifest: chrome.runtime.getManifest(), fetch: (url, o) => fetch(url, o),
-    storage: { get: (d) => chrome.storage.local.get(d), set: (o) => chrome.storage.local.set(o) }, now: () => Date.now()
+    manifest: browser.runtime.getManifest(), fetch: (url, o) => fetch(url, o),
+    storage: { get: (d) => browser.storage.local.get(d), set: (o) => browser.storage.local.set(o) }, now: () => Date.now()
   }, { force }).catch(() => null);
-  const { updateDismissed = '' } = await chrome.storage.local.get({ updateDismissed: '' });
+  const { updateDismissed = '' } = await browser.storage.local.get({ updateDismissed: '' });
   const show = !!u && u.version !== updateDismissed;
   $('updatePill').hidden = !show;
   if (!show) { $('updateCard').hidden = true; return; }
@@ -2801,30 +2794,30 @@ async function checkUpdates(force = false) {
   $('updatePill').title = `Доступно обновление ${u.version} (у вас ${u.current}) — нажмите`;
   $('ucTitle').textContent = `Доступна версия ${u.version} (у вас ${u.current})`;
   $('ucMsg').textContent = u.message;
-  $('ucZip').onclick = () => chrome.tabs.create({ url: u.zip });
+  $('ucZip').onclick = () => browser.tabs.create({ url: u.zip });
   // «Обновиться»: скачать с GitHub и записать в папку расширения (self-update.js), затем перезапуск
   $('ucUpdate').onclick = async () => {
     const status = (t, bad = false) => { $('ucStatus').textContent = t; $('ucStatus').classList.toggle('bad', bad); };
     if (running) { status('Дождитесь конца задачи или остановите её.', true); return; }
     $('ucUpdate').disabled = true;
     try {
-      const r = await SelfUpdate.update(u, chrome.runtime.getManifest(), { onStep: (t) => status(t) });
+      const r = await SelfUpdate.update(u, browser.runtime.getManifest(), { onStep: (t) => status(t) });
       status(`Готово: ${r.files} файлов${r.removed ? `, удалено старых: ${r.removed}` : ''}, версия ${u.version}. Перезапускаю…`);
-      setTimeout(() => chrome.runtime.reload(), 700);
+      setTimeout(() => location.reload(), 700);
     } catch (e) {
       status(e.name === 'AbortError' ? 'Папка не выбрана.' : e.message, true);   // отмена выбора папки — AbortError
       $('ucUpdate').disabled = false;
     }
   };
-  $('ucPage').onclick = () => chrome.tabs.create({ url: u.page });
-  $('ucClose').onclick = async () => { await chrome.storage.local.set({ updateDismissed: u.version }); checkUpdates(); };
+  $('ucPage').onclick = () => browser.tabs.create({ url: u.page });
+  $('ucClose').onclick = async () => { await browser.storage.local.set({ updateDismissed: u.version }); checkUpdates(); };
 }
 $('updatePill').onclick = () => {
   const open = $('updateCard').hidden;
   $('updateCard').hidden = !open;
   $('updatePill').setAttribute('aria-expanded', String(open));
 };
-$('ucReload').onclick = () => chrome.runtime.reload();
+$('ucReload').onclick = () => location.reload();
 checkUpdates();
 setInterval(checkUpdates, Updates.CHECK_MS);
 
@@ -2832,7 +2825,7 @@ setInterval(checkUpdates, Updates.CHECK_MS);
 $('btnSettings').onclick = () => openSheet('settings');
 $('btnTour').onclick = () => { closeSheet('settings'); Tour.start(); };
 $('btnRatings').onclick = async () => {
-  const { ratings = [] } = await chrome.storage.local.get({ ratings: [] });
+  const { ratings = [] } = await browser.storage.local.get({ ratings: [] });
   const bad = ratings.filter((x) => x.verdict === 'bad');
   if (!bad.length) return;
   try { await navigator.clipboard.writeText(bad.map(ratingReport).join('\n\n---\n\n')); $('btnRatings').textContent = `Скопировано: ${bad.length}`; }
@@ -2890,7 +2883,7 @@ $('btnNew').onclick = () => {
   chatTurns = [];
   chatHost = '';
   renderChat();
-  chatSave = chatSave.catch(() => {}).then(() => chrome.storage.local.remove(['chatTurns', 'chatHost']));
+  chatSave = chatSave.catch(() => {}).then(() => browser.storage.local.remove(['chatTurns', 'chatHost']));
   heroIdle();
   setProgress(0, readSettings().maxSteps);
   $('pillTokens').textContent = '0 ток.';
@@ -2907,15 +2900,15 @@ document.addEventListener('keydown', (e) => {
   if (!$('ask').hidden) { e.preventDefault(); cancelAsk?.(); }
   else if (running) { e.preventDefault(); $('stop').click(); }
 });
-chrome.tabs.onActivated.addListener(updatePageContext);
-chrome.tabs.onActivated.addListener(() => window.CrawlerArt?.react('tab'));   // мозг «осматривается» на новой вкладке
-chrome.tabs.onUpdated.addListener(updatePageContext);
-chrome.tabs.onActivated.addListener(() => scheduleAutoAccent(400));
+browser.tabs.onActivated.addListener(updatePageContext);
+browser.tabs.onActivated.addListener(() => window.CrawlerArt?.react('tab'));   // мозг «осматривается» на новой вкладке
+browser.tabs.onUpdated.addListener(updatePageContext);
+browser.tabs.onActivated.addListener(() => scheduleAutoAccent(400));
 setInterval(() => { if (document.documentElement.dataset.accent === 'auto' && !document.hidden) scheduleAutoAccent(0); }, 6000);   // страница могла прокрутиться/перекраситься
 // загрузилась страница или сменился адрес без перезагрузки (сайты-приложения) — пересчитать палитру
-chrome.tabs.onUpdated.addListener((id, info, tab) => { if (tab.active && (info.status === 'complete' || info.url)) scheduleAutoAccent(900); });
+browser.tabs.onUpdated.addListener((id, info, tab) => { if (tab.active && (info.status === 'complete' || info.url)) scheduleAutoAccent(900); });
 updatePageContext();
-$('btnClearNotes').onclick = async () => { await chrome.storage.local.remove('notes'); renderNotes(); };
+$('btnClearNotes').onclick = async () => { await browser.storage.local.remove('notes'); renderNotes(); };
 $('btnEye').onclick = () => { $('apiKey').type = $('apiKey').type === 'password' ? 'text' : 'password'; };
 $('btnModels').onclick = () => fetchModels();
 $('btnTest').onclick = testConnection;
@@ -2985,18 +2978,18 @@ SkriptUI.init({ textarea: ta, openLibrary: () => { openSheet('skillsSheet'); ren
 Attachments.init({ composer: $('composer'), textarea: ta, list: $('attachList'), button: $('btnAttach'), input: $('attachInput') });
 PanelExtras.init({ textarea: ta, chip: () => SkriptUI.chip(), setChip: (id) => SkriptUI.set(id) });
 SkriptOnshape.init({ tabUrl, fail, container: $('log'), signal: () => abortCtl?.signal, log, onAsk,
-  openUrl: (tabId, url) => chrome.tabs.update(tabId, { url }),
-  exec: (tabId, func, args) => chrome.scripting.executeScript({ target: { tabId }, func, args }) });
+  openUrl: (tabId, url) => browser.tabs.update(tabId, { url }),
+  exec: (tabId, func, args) => browser.scripting.executeScript({ target: { tabId }, func, args }) });
 SkriptLibrary.init({
   activeTab: async () => await getAgentTab(),
   runSaved: (id) => SkriptRun.runSaved(id), busy: () => running,
   startNew: () => SkriptUI.use('skript'), openAll: () => openSheet('skillsSheet'),
   onChange: () => { renderSkills(); SkriptLibrary.refresh(); },
-  openSite: async (url) => { closeAllSheets(); setView('actions'); await chrome.tabs.create({ url, active: true }); }
+  openSite: async (url) => { closeAllSheets(); setView('actions'); await browser.tabs.create({ url, active: true }); }
 });
 
 setView('actions');
-chrome.storage.local.get({ chatTurns: [], chatHost: '' }).then((saved) => {
+browser.storage.local.get({ chatTurns: [], chatHost: '' }).then((saved) => {
   chatTurns = Array.isArray(saved.chatTurns) ? saved.chatTurns.filter((t) =>
     t && ['user', 'assistant'].includes(t.role) && typeof t.text === 'string').slice(-CHAT_LIMIT) : [];
   chatHost = typeof saved.chatHost === 'string' ? saved.chatHost : '';
