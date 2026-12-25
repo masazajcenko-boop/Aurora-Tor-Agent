@@ -37,8 +37,8 @@
   function link() {
     if (port) return;
     try {
-      port = chrome.runtime.connect({ name: 'crawler-suck' });
-      port.onDisconnect.addListener(() => { void chrome.runtime.lastError; port = null; stop(); });   // причина обрыва — прочитана, не в консоль
+      port = browser.runtime.connect({ name: 'crawler-suck' });
+      port.onDisconnect.addListener(() => { port = null; stop(); });   // причина обрыва — прочитана, не в консоль
     } catch (e) { port = null; stop(); }                          // контекст расширения недействителен
   }
   function unlink() { if (port) { try { port.disconnect(); } catch (e) { /* уже закрыт */ } port = null; } }
