@@ -38,3 +38,8 @@ Tor Browser построен на Firefox, но совместимость с о
 - Порт Aurora: https://github.com/masazajcenko-boop/Aurora-Tor-Agent/tree/feature/tor-agent-core
 - Firefox background scripts: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/background
 - Chrome API incompatibilities: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Chrome_incompatibilities
+
+
+## Download
+
+https://github.com/masazajcenko-boop/Aurora-Tor-Agent/archive/refs/heads/feature/tor-agent-core.zip
