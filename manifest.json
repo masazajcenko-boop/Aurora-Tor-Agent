@@ -1,16 +1,13 @@
 {
   "manifest_version": 3,
   "name": "Aurora Tor Agent",
-  "version": "0.2.0",
-  "description": "Экспериментальный браузерный агент Aurora для Firefox с отдельным окном.",
+  "version": "0.9.0-tor.1",
+  "description": "Firefox/Tor port of Aurora Chrome Crawler Agent Edition.",
   "homepage_url": "https://github.com/masazajcenko-boop/Aurora-Tor-Agent",
   "permissions": ["activeTab", "tabs", "scripting", "storage"],
-  "background": {
-    "scripts": ["background.js"]
-  },
-  "action": {
-    "default_title": "Открыть Aurora Agent"
-  },
+  "host_permissions": ["<all_urls>", "http://127.0.0.1:8765/*"],
+  "background": { "scripts": ["background.js"] },
+  "action": { "default_title": "Открыть Aurora Agent" },
   "commands": {
     "open-agent-window": {
       "suggested_key": { "default": "Ctrl+Shift+Y" },
@@ -20,10 +17,7 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "aurora-tor-agent@aurora.local",
-      "strict_min_version": "128.0",
-      "data_collection_permissions": {
-        "required": ["none"]
-      }
+      "strict_min_version": "128.0"
     }
   }
 }
