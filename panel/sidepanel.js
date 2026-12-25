@@ -1523,6 +1523,8 @@ function waitLoaded(tabId, timeout = 15000) {
 }
 
 async function page(tabId, method, args = []) {
+  // Firefox bridge for SKRIPT Runtime.bindingCalled compatibility.
+  try { await browser.scripting.executeScript({ target: { tabId }, files: ['/page/bridge.js'] }); } catch (_) {}
   const call = async () => {
     const [r] = await browser.scripting.executeScript({
       target: { tabId },
