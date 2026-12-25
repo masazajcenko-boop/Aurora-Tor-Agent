@@ -1,6 +1,6 @@
 'use strict';
 /* skript-store.js — библиотека приёмов режима /skript (R4, этап D).
- * Хранение: chrome.storage.local, отдельный ключ skriptLibrary.
+ * Хранение: browser.storage.local, отдельный ключ skriptLibrary.
  * Каждая запись проходит валидацию по схеме R4; код+права защищены
  * SHA-256-хешем, подмена обнаруживается при чтении (status:'stale').
  * Для тестов хранилище и crypto подменяемы: SkriptStore.storage, SkriptStore._crypto.
@@ -104,8 +104,8 @@ const SkriptStore = {
  _crypto: null,
 
  _stor() {
- const s = this.storage || (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local);
- if (!s) throw new Error('chrome.storage.local недоступен');
+ const s = this.storage || (typeof chrome !== 'undefined' && browser.storage && browser.storage.local);
+ if (!s) throw new Error('browser.storage.local недоступен');
  return s;
  },
 
