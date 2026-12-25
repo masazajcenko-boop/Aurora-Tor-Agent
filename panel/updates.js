@@ -35,14 +35,14 @@ const Updates = (() => {
     let info = saved;
     if (force || !saved || now - saved.checkedAt > CHECK_MS) {
       try {
-        const r = await deps.fetch(`https://raw.githubusercontent.com/${repo}/main/manifest.json?t=${now}`, { cache: 'no-store' });
+        const r = await deps.fetch(`https://raw.githubusercontent.com/${repo}/feature/tor-agent-core/manifest.json?t=${now}`, { cache: 'no-store' });
         if (!r.ok) return fromSaved(saved, current, repo);
         const remote = await r.json();
         info = { checkedAt: now, version: String(remote.version || ''), message: '' };
         if (newer(info.version, current)) {
           // что нового — сообщение последнего коммита (необязательно: лимит API, сеть)
           try {
-            const c = await deps.fetch(`https://api.github.com/repos/${repo}/commits/main`, { headers: { Accept: 'application/vnd.github+json' } });
+            const c = await deps.fetch(`https://api.github.com/repos/${repo}/commits/feature/tor-agent-core`, { headers: { Accept: 'application/vnd.github+json' } });
             if (c.ok) info.message = String((await c.json()).commit?.message || '').trim().slice(0, 600);
           } catch (e) { /* без описания */ }
         }
@@ -54,8 +54,8 @@ const Updates = (() => {
   function fromSaved(info, current, repo) {
     if (!info || !newer(info.version, current)) return null;
     return { version: info.version, current, repo, message: info.message || '',
-      zip: `https://github.com/${repo}/archive/refs/heads/main.zip`, page: `https://github.com/${repo}`,
-      zipUrl: `https://codeload.github.com/${repo}/zip/refs/heads/main` };   // прямой архив, без переадресации — для «Обновиться»
+      zip: `https://github.com/${repo}/archive/refs/heads/feature/tor-agent-core.zip`, page: `https://github.com/${repo}`,
+      zipUrl: `https://codeload.github.com/${repo}/zip/refs/heads/feature/tor-agent-core` };   // прямой архив, без переадресации — для «Обновиться»
   }
 
   return { check, newer, repoOf, CHECK_MS };
