@@ -32,7 +32,7 @@ async function loadTargetTab() {
   }
 }
 function pageSnapshot() {
-  const clean = (s, n=160) => String(s || "").replace(/\\s+/g, " ").trim().slice(0,n);
+  const clean = (s, n=160) => String(s || "").replace(/\s+/g, " ").trim().slice(0,n);
   const visible = (e) => { const r=e.getBoundingClientRect(), s=getComputedStyle(e); return r.width>1&&r.height>1&&s.display!=="none"&&s.visibility!=="hidden"&&Number(s.opacity)!==0&&r.bottom>0&&r.top<innerHeight; };
   const selector = "a[href],button,input,textarea,select,[role=button],[role=link],[role=checkbox],[role=tab],[role=menuitem],[tabindex]:not([tabindex='-1'])";
   const found=[], seen=new Set(), roots=[document];
@@ -94,9 +94,9 @@ addActionButtons();
 $("chat-form").addEventListener("submit", async event => {
   event.preventDefault(); const input=$("user-input"), message=input.value.trim(); if(!message)return;
   addMessage(message,"user"); input.value="";
-  const m=/^(?:клик|нажми|нажать)\\s+(\\d+)$/i.exec(message);
-  const f=/^(?:введи|заполни)\\s+(\\d+)\\s*[:=]\\s*([\\s\\S]+)$/i.exec(message);
-  const s=/^(?:прокрути|скроль)\\s+(вниз|вверх)$/i.exec(message);
+  const m=/^(?:клик|нажми|нажать)\s+(\\d+)$/i.exec(message);
+  const f=/^(?:введи|заполни)\s+(\\d+)\s*[:=]\s*([\s\S]+)$/i.exec(message);
+  const s=/^(?:прокрути|скроль)\s+(вниз|вверх)$/i.exec(message);
   try {
     if(m) { const res=await executeInPage(clickElement,[Number(m[1])]); addMessage(res.ok?"Выполнено: "+(res.label||res.tag)+".":res.error,"assistant"); }
     else if(f) { if(!confirm("Вставить текст в поле №"+f[1]+"? Форма отправлена не будет.")) return; const res=await executeInPage(fillField,[Number(f[1]),f[2]]); addMessage(res.ok?res.message:res.error,"assistant"); }
