@@ -17,7 +17,7 @@ const ModelSwitch = (() => {
   function remember(provider, model) {
     if (!provider || !model) return;
     recent = [{ provider, model }, ...recent.filter((r) => !(r.provider === provider && r.model === model))].slice(0, RECENT_MAX);
-    try { chrome.storage.local.set({ [KEY]: recent }); } catch (e) { /* без памяти — только в этой сессии */ }
+    try { browser.storage.local.set({ [KEY]: recent }); } catch (e) { /* без памяти — только в этой сессии */ }
   }
 
   function close() {
@@ -102,7 +102,7 @@ const ModelSwitch = (() => {
     deps.anchor.setAttribute('aria-expanded', 'false');
     deps.anchor.title = 'Сменить модель';
     deps.anchor.onclick = open;
-    try { const r = (await chrome.storage.local.get({ [KEY]: [] }))[KEY]; if (Array.isArray(r)) recent = r.filter((x) => x && x.provider && x.model); } catch (e) { /* без памяти */ }
+    try { const r = (await browser.storage.local.get({ [KEY]: [] }))[KEY]; if (Array.isArray(r)) recent = r.filter((x) => x && x.provider && x.model); } catch (e) { /* без памяти */ }
   }
 
   return { init, open, close, remember };
