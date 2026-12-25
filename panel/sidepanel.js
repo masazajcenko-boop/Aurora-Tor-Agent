@@ -2820,8 +2820,10 @@ $('updatePill').onclick = () => {
   $('updatePill').setAttribute('aria-expanded', String(open));
 };
 $('ucReload').onclick = () => location.reload();
-checkUpdates();
-setInterval(checkUpdates, Updates.CHECK_MS);
+// Tor privacy: do not poll GitHub in the background. Updates are manual ZIP downloads.
+$('updatePill').hidden = true;
+$('updateCard').hidden = true;
+$('ucUpdate').hidden = true;
 
 // ---------- Инициализация ----------
 $('btnSettings').onclick = () => openSheet('settings');
