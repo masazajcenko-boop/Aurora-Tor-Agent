@@ -493,9 +493,9 @@ const SkriptRun = (() => {
 
   function init(d) {
     deps = d;
-    chrome.debugger.onEvent.addListener((src, method, params) => {
-      if (method === 'Runtime.bindingCalled' && params && params.name === SkriptRunner.BINDING && runner && runner.tabId === src.tabId) {
-        runner._onBinding(params.payload).catch(() => {});
+    browser.runtime.onMessage.addListener((message, sender) => {
+      if (message && message.type === 'aurora-runtime-binding' && message.name === SkriptRunner.BINDING && runner && runner.tabId === sender.tab?.id) {
+        runner._onBinding(message.payload).catch(() => {});
       }
     });
     chrome.tabs.onUpdated.addListener((tabId, info) => {
