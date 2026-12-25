@@ -254,7 +254,7 @@ function filterTools(allTools, grants) {
 const SKRIPT_ACCESS_KEY = 'skriptAccess';
 
 async function skriptLoadAccess() {
-  const raw = await chrome.storage.local.get({ [SKRIPT_ACCESS_KEY]: {} });
+  const raw = await browser.storage.local.get({ [SKRIPT_ACCESS_KEY]: {} });
   const s = raw[SKRIPT_ACCESS_KEY] || {};
   return {
     preset: SKRIPT_PRESETS[s.preset] ? s.preset : 'explorer',
@@ -266,7 +266,7 @@ async function skriptLoadAccess() {
 async function skriptSaveAccess(patch) {
   const cur = await skriptLoadAccess();
   const next = { ...cur, ...patch };
-  await chrome.storage.local.set({ [SKRIPT_ACCESS_KEY]: next });
+  await browser.storage.local.set({ [SKRIPT_ACCESS_KEY]: next });
   return next;
 }
 
