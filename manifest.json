@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Aurora Tor Agent",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Экспериментальный браузерный агент Aurora для Firefox с отдельным окном.",
   "homepage_url": "https://github.com/masazajcenko-boop/Aurora-Tor-Agent",
   "permissions": ["activeTab", "tabs", "scripting", "storage"],
