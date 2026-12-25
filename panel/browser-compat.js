@@ -28,8 +28,10 @@ const AuroraDebugger = (() => {
       return {};
     }
     if(method==="Runtime.compileScript") {
-      try { new Function("return ("+String(params.expression||"")+")"); return {scriptId:"firefox-compiled"}; }
-      catch(e){ return {exceptionDetails:{text:e.message,exception:{description:e.message}}}; }
+      try {
+        const error=await main(tabId,(expression)=>{try{new Function("return ("+expression+")");return "";}catch(e){return String(e&&e.message||e);}},[String(params.expression||"")]);
+        return error ? {exceptionDetails:{text:error,exception:{description:error}}} : {scriptId:"firefox-compiled"};
+      } catch(e){ return {exceptionDetails:{text:e.message,exception:{description:e.message}}}; }
     }
     if(method==="Runtime.evaluate") {
       try {
@@ -42,8 +44,22 @@ const AuroraDebugger = (() => {
       const tab=await browser.tabs.get(tabId);
       const active=await browser.tabs.query({active:true,windowId:tab.windowId});
       if(!active.some(t=>t.id===tabId)) throw new Error("Firefox adapter captures only the active tab. Switch to the target tab and retry.");
-      const data=await browser.tabs.captureVisibleTab(tab.windowId,{format:params.format==="jpeg"?"jpeg":"png"});
-      return {data:String(data).split(",")[1]||""};
+      const data=await browser.tabs.captureVisibleTab(tab.windowId,{format:"png"});
+      const viewport=await main(tabId,()=>({sx:scrollX,sy:scrollY,dpr:devicePixelRatio||1}));
+      const bmp=await createImageBitmap(await (await fetch(data)).blob());
+      const clip=params.clip||{x:0,y:0,width:bmp.width,height:bmp.height,scale:1};
+      const dpr=bmp.width/Math.max(1,(await main(tabId,()=>innerWidth))||bmp.width);
+      const sx=Math.max(0,Math.round((clip.x-(viewport.sx||0))*dpr));
+      const sy=Math.max(0,Math.round((clip.y-(viewport.sy||0))*dpr));
+      const sw=Math.max(1,Math.min(bmp.width-sx,Math.round(clip.width*dpr)));
+      const sh=Math.max(1,Math.min(bmp.height-sy,Math.round(clip.height*dpr)));
+      if(sx>=bmp.width||sy>=bmp.height) throw new Error("Screenshot region is outside the visible viewport.");
+      const canvas=document.createElement("canvas");canvas.width=sw;canvas.height=sh;
+      canvas.getContext("2d").drawImage(bmp,sx,sy,sw,sh,0,0,sw,sh);bmp.close?.();
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+      const bytes=new Uint8Array(await blob.arrayBuffer());let binary="";
+      for(let i=0;i<bytes.length;i+=0x8000) binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+      return {data:btoa(binary)};
     }
     if(method==="Input.dispatchKeyEvent") {
       await main(tabId,(p)=>{
