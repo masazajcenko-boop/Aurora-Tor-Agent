@@ -1,31 +1,40 @@
 # Aurora Tor Agent
 
-Firefox/Tor Browser port of the user's Chrome Crawler Agent Edition source.
+Это порт исходного Chrome Crawler Agent Edition из репозитория `masazajcenko-boop/Agent`, ветка `feature/chrome-crawler-floating-window`.
 
-## Source parity
+## Перенесённые исходники
 
-The codebase is copied from `masazajcenko-boop/Agent`, branch `feature/chrome-crawler-floating-window`, including its full panel UI, page DOM tools, item extraction, SKRIPT modules, art/animation, attachments, model selection, retry logic, A-RAG bridge, and documentation.
+В эту ветку скопированы интерфейс и логика исходного агента: плавающее окно, LLM-конфигурация и переключение моделей, агентный цикл, DOM-инструменты, извлечение карточек/товаров, вложения, история и заметки, A-RAG bridge, визуальные эффекты, tour, обновления, Core Skills и полный набор SKRIPT-модулей.
 
-This is a source port, **not yet a verified feature-equivalent release**. Firefox does not implement Chrome's `debugger` API, so CDP-based trusted mouse/keyboard input and the SKRIPT Runtime binding runner need a Firefox-specific implementation. Chrome's `sidePanel` and `declarativeNetRequest` are also not used. The Tor Browser compatibility and all features must be tested separately.
+## Firefox-адаптация
 
-## Install for testing
+- Manifest V3 с Firefox background scripts.
+- Окно агента открывается кнопкой расширения или Ctrl+Shift+Y.
+- API панели переведены на Promise-based `browser.*`.
+- Chrome DevTools Protocol заменяется адаптером `panel/browser-compat.js`: часть ввода, скриншоты и Runtime-вызовы реализованы через `browser.scripting.executeScript`.
+- SKRIPT binding relay проходит через `page/bridge.js` и сообщения WebExtension.
+- Chrome-only `sidePanel`, `debugger` и `declarativeNetRequest` не запрашиваются.
+- Автоматическая запись обновлений в папку расширения отключена; доступен ручной ZIP.
 
-1. Download and extract the branch ZIP.
-2. In Tor Browser open `about:debugging#/runtime/this-firefox`.
-3. Choose **This Firefox** → **Load Temporary Add-on…**.
-4. Select this folder's `manifest.json`.
-5. Open a normal HTTP/HTTPS page and click the Aurora toolbar icon.
+## Важные ограничения
 
-Temporary add-ons must be loaded again after restarting the browser.
+Это перенос исходного проекта, но не доказанная побитовая или функциональная эквивалентность Chrome. Firefox не предоставляет Chrome Debugger API. Синтетические события не являются trusted user input, поэтому некоторые сайты могут их игнорировать. Вызовы динамического Runtime-кода и SKRIPT требуют отдельной проверки на CSP и конкретных страницах. Полный набор сценариев ещё не прогнан в Firefox или Tor Browser.
 
-## Compatibility notes
+Tor Browser построен на Firefox, но совместимость с обычным Firefox не доказывает совместимость с Tor. Не используй расширение в чувствительных Tor-сессиях.
 
-- Manifest V3 uses Firefox's `background.scripts` event-page implementation.
-- Browser APIs use Firefox's Promise-based `browser.*` namespace.
-- No Chrome debugger permission or API is requested.
-- No automatic updater is enabled in this port.
-- Page content is untrusted input. Model actions must keep the source agent's confirmations and policy checks.
+## Установка для тестирования
 
-## Tor privacy warning
+1. Скачай ZIP этой ветки и распакуй его.
+2. В Tor Browser открой `about:debugging#/runtime/this-firefox`.
+3. Выбери **This Firefox** → **Load Temporary Add-on…**.
+4. Укажи `manifest.json` в корне распакованной папки.
+5. Открой обычную HTTP/HTTPS-страницу и нажми значок Aurora.
 
-Tor Project discourages third-party extensions because they can change the browser fingerprint and increase attack surface. This build does not promise anonymity. Do not use it for sensitive Tor sessions. It does not change Tor proxy, circuits, security level, or NoScript settings.
+Временное дополнение нужно загружать заново после перезапуска браузера.
+
+## Источники
+
+- Исходный Chrome Crawler: https://github.com/masazajcenko-boop/Agent/tree/feature/chrome-crawler-floating-window
+- Порт Aurora: https://github.com/masazajcenko-boop/Aurora-Tor-Agent/tree/feature/tor-agent-core
+- Firefox background scripts: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/background
+- Chrome API incompatibilities: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Chrome_incompatibilities
