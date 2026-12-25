@@ -14,7 +14,7 @@ const PanelExtras = (() => {
   const HIST_MAX = 30;
   let ta = null, deps = null, hist = [], pos = -1, stash = null, applying = false, draftTimer = 0;
 
-  const stor = () => chrome.storage.local;
+  const stor = () => browser.storage.local;
 
   // Показать запись в поле: сначала чип (он сам чистит поле), потом текст, курсор в конец.
   function show(entry) {
