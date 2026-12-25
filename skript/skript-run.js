@@ -498,10 +498,10 @@ const SkriptRun = (() => {
         runner._onBinding(message.payload).catch(() => {});
       }
     });
-    chrome.tabs.onUpdated.addListener((tabId, info) => {
+    browser.tabs.onUpdated.addListener((tabId, info) => {
       if (info.url && runner && runner.running && runner.tabId === tabId) runner.checkOrigin(info.url);
     });
-    chrome.tabs.onRemoved.addListener((tabId) => { if (runner && runner.running && runner.tabId === tabId) runner.stop('tab-closed'); });
+    browser.tabs.onRemoved.addListener((tabId) => { if (runner && runner.running && runner.tabId === tabId) runner.stop('tab-closed'); });
     window.addEventListener('beforeunload', () => { if (runner && runner.running) runner.stop('panel-closed'); });
   }
 
