@@ -1,7 +1,7 @@
 'use strict';
 /* tour.js — обучение при первом запуске панели: затемнение с вырезом вокруг кнопки, по контуру — рамка из точек
  * (как мозг); при смене шага точки сматываются со старой рамки, тянутся линией и наматываются на новую. Карточка — по центру. «Далее/Назад», «Пропустить» на любом шаге (стрелки, Enter, Esc).
- * Пройдено или пропущено — запоминается (chrome.storage: tourDone) и само больше не открывается;
+ * Пройдено или пропущено — запоминается (browser.storage: tourDone) и само больше не открывается;
  * заново — кнопкой в настройках (Tour.start()).
  * Подключение: Tour.init({ home }) — home закрывает открытые экраны (обучение идёт по главному); Tour.maybeStart().
  */
@@ -341,13 +341,13 @@ const Tour = (() => {
     root = card = fx = g = lk = lg = null; frame = null; links = []; routeMemo = null;
     r.classList.add('out');
     setTimeout(() => r.remove(), 260);
-    try { chrome.storage.local.set({ [KEY]: true }); } catch (e) { /* без памяти — покажется ещё раз */ }
+    try { browser.storage.local.set({ [KEY]: true }); } catch (e) { /* без памяти — покажется ещё раз */ }
     document.getElementById('task')?.focus();
   }
 
   // Первый запуск: ещё не проходили и не пропускали.
   async function maybeStart(delay = 700) {
-    try { if ((await chrome.storage.local.get({ [KEY]: false }))[KEY]) return; } catch (e) { return; }
+    try { if ((await browser.storage.local.get({ [KEY]: false }))[KEY]) return; } catch (e) { return; }
     setTimeout(start, delay);                                       // дать панели отрисоваться (мозг собирается)
   }
 
